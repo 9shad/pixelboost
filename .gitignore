@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# macOS
+.DS_Store
+*.swp
+*.swo
+
+# Runtime data
+backend/inputs/
+backend/outputs/
+backend/jobs_db.json
+backend/server.log
+backend/logs/
+
+# AI model weights (download via setup.sh)
+backend/models/
+gfpgan/weights/
+
+# Third-party binaries
+backend/bin/
+
+# Benchmark outputs
+backend/benchmark/
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*

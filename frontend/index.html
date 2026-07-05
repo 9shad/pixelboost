@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelBoost — Professional AI Image Upscaler</title>
+    <!-- Google Fonts for modern premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <main class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+                <h1>Pixel<span>Boost</span></h1>
+            </div>
+            <p class="tagline">Supercharge your images to printing quality using state-of-the-art super resolution models</p>
+            <div id="gpu-badge" class="gpu-badge CPU">
+                <i class="fa-solid fa-microchip"></i>
+                <span id="gpu-text">Detecting hardware acceleration...</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Side: Config & Upload Control Panel -->
+            <section class="panel upload-config-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> Configuration</h2>
+                
+                <div class="config-group">
+                    <label class="config-label">Scale Factor</label>
+                    <div class="scale-selector">
+                        <input type="radio" id="scale2x" name="scale" value="2">
+                        <label for="scale2x" class="scale-btn">
+                            <span class="scale-num">2×</span>
+                            <span class="scale-desc">Fast upscale</span>
+                        </label>
+
+                        <input type="radio" id="scale4x" name="scale" value="4" checked>
+                        <label for="scale4x" class="scale-btn">
+                            <span class="scale-num">4×</span>
+                            <span class="scale-desc">Standard High-Res</span>
+                        </label>
+
+                        <input type="radio" id="scale8x" name="scale" value="8">
+                        <label for="scale8x" class="scale-btn">
+                            <span class="scale-num">8×</span>
+                            <span class="scale-desc">Ultra (Double-Pass)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Custom Gold-Themed Face Restoration Switch -->
+                <div class="config-item face-restore-item">
+                    <div class="face-restore-info">
+                        <label for="face-enhance-toggle" class="config-label face-label">
+                            <i class="fa-solid fa-face-smile face-icon"></i> Face Restoration
+                        </label>
+                        <p class="config-description">Enhances faces using region-only detection + feathered paste-back. Only face areas are modified — background stays untouched.</p>
+                    </div>
+                    <label class="switch-container">
+                        <input type="checkbox" id="face-enhance-toggle">
+                        <span class="slider-toggle"></span>
+                    </label>
+                </div>
+
+                <!-- Face Restoration Controls (hidden unless toggle on) -->
+                <div id="face-controls" class="face-controls hidden">
+                    <div class="config-group">
+                        <label for="face-strength" class="config-label">Strength: <span id="face-strength-val">0.15</span></label>
+                        <input type="range" id="face-strength" class="range-slider" min="0" max="0.3" step="0.05" value="0.15">
+                        <div class="range-labels">
+                            <span>Off</span>
+                            <span>Subtle</span>
+                            <span>Max</span>
+                        </div>
+                        <p class="config-description">Only use for low-quality portraits. High values create waxy/synthetic skin.</p>
+                    </div>
+                </div>
+
+                <!-- Advanced Options Section -->
+                <div class="config-item face-restore-item">
+                    <div class="face-restore-info">
+                        <label for="conservative-toggle" class="config-label">
+                            <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i> Conservative Mode
+                        </label>
+                        <p class="config-description">Uses lower tile size and minimal padding. Reduces VRAM usage and border artifacts for a safer, more natural result.</p>
+                    </div>
+                    <label class="switch-container">
+                        <input type="checkbox" id="conservative-toggle">
+                        <span class="slider-toggle cons-slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item face-restore-item">
+                    <div class="face-restore-info">
+                        <label for="benchmark-toggle" class="config-label">
+                            <i class="fa-solid fa-chart-simple" style="color: var(--accent);"></i> Save Benchmark
+                        </label>
+                        <p class="config-description">Saves sharpness metrics and before/after info to <code>backend/benchmark/benchmark.csv</code> for evaluation.</p>
+                    </div>
+                    <label class="switch-container">
+                        <input type="checkbox" id="benchmark-toggle">
+                        <span class="slider-toggle bench-slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-group-row">
+                    <div class="config-group half-width">
+                        <label for="output-format" class="config-label">Output Format</label>
+                        <div class="custom-select-wrapper">
+                            <select id="output-format" class="form-select">
+                                <option value="png" selected>PNG (Lossless)</option>
+                                <option value="jpeg">JPEG (95% Quality)</option>
+                                <option value="webp">WebP (90% Quality)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-chevron"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Drag-and-Drop Area -->
+                <div id="drop-zone" class="drop-zone">
+                    <input type="file" id="file-input" class="file-input" accept="image/png, image/jpeg, image/jpg, image/webp" multiple>
+                    <div class="drop-zone-content">
+                        <div class="upload-icon-wrapper">
+                            <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                        </div>
+                        <h3>Drag & drop your images here</h3>
+                        <p class="drop-zone-sub">or click to browse local files (Supports PNG & JPEG)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Active Processing Batch Status -->
+            <section class="panel batch-status-panel">
+                <div class="batch-header">
+                    <h2 class="panel-title"><i class="fa-solid fa-layer-group"></i> Processing Queue</h2>
+                    <button id="download-zip-btn" class="btn btn-primary btn-batch-download hidden">
+                        <i class="fa-solid fa-file-zipper"></i> Download All as ZIP
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="queue-empty" class="queue-empty-state">
+                    <i class="fa-regular fa-image empty-icon"></i>
+                    <p>No images in queue</p>
+                    <span>Upload one or more files on the left to start upscaling.</span>
+                </div>
+
+                <!-- Active Jobs Grid List -->
+                <div id="jobs-list" class="jobs-list hidden">
+                    <!-- Dynamic Job rows will be injected here by app.js -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Before / After Full-Screen Slider Modal -->
+    <div id="comparison-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <header class="modal-header">
+                <h3 id="modal-title">Comparison View</h3>
+                <button id="close-modal-btn" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            
+            <div class="modal-body">
+                <div id="slider-container" class="slider-container">
+                    <!-- Before Image (Underneath) -->
+                    <img id="image-before" src="" alt="Before upscaling" class="slider-img before">
+                    
+                    <!-- After Image (On Top, clipped dynamically) -->
+                    <div id="after-wrapper" class="after-wrapper">
+                        <img id="image-after" src="" alt="After upscaling" class="slider-img after">
+                    </div>
+                    
+                    <!-- Drag Handle Line -->
+                    <div id="slider-handle" class="slider-handle">
+                        <div class="handle-line"></div>
+                        <div class="handle-button">
+                            <i class="fa-solid fa-left-right"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Comparison Badges -->
+                    <div class="comparison-badge badge-before">Original</div>
+                    <div class="comparison-badge badge-after">Enhanced</div>
+                    <div class="zoom-hint" id="zoom-hint">Scroll to zoom · Double-click to reset</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
